@@ -1,6 +1,6 @@
 name: Release JellyCon (fork)
 
-# Builds the py2 and py3 addon zips and attaches them to a GitHub release.
+# Builds the py3 addon zip and attaches it to a GitHub release.
 # - Pushing a tag (including one created from the GitHub releases page)
 #   attaches the zips to that tag's release, creating the release if needed.
 # - Pushing a branch that changes release.yaml or this workflow attaches the
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        py_version: [ 'py2', 'py3' ]
+        py_version: [ 'py3' ]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
