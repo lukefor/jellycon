@@ -1081,6 +1081,22 @@ def prompt_for_stop_actions(item_id, data, playback_ended=False):
     play_prompt = settings.getSetting('promptPlayNextEpisodePercentage_prompt') == "true"
     prompt_delete_episode_percentage = int(settings.getSetting('promptDeleteEpisodePercentage'))
     prompt_delete_movie_percentage = int(settings.getSetting('promptDeleteMoviePercentage'))
+    auto_play_on_end = settings.getSetting('autoPlayNextEpisodeOnEnd') == "true"
+
+    # the episode played through to the end, go straight to the next one
+    if (playback_ended and auto_play_on_end and
+            next_episode is not None and item_type == "Episode"):
+        if xbmc.Player().isPlaying():
+            # Something else (e.g. a Kodi playlist) already took over
+            log.debug("Playback ended but something else is playing, not playing next episode")
+        else:
+            play_info = {
+                "item_id": next_episode.get("Id"),
+                "auto_resume": "-1",
+                "force_transcode": False
+            }
+            send_event_notification("jellycon_play_action", play_info)
+        return
 
     # everything is off so return
     if (prompt_next_percentage == 100 and
@@ -1097,18 +1113,13 @@ def prompt_for_stop_actions(item_id, data, playback_ended=False):
     percentage_complete = int((current_position / duration) * 100)
     log.debug("Episode Percentage Complete: {0}".format(percentage_complete))
 
-    # prompt for next episode, or play it straight away when the episode
-    # played through to the end
+    # prompt for next episode
     if (next_episode is not None and
             prompt_next_percentage < 100 and
             item_type == "Episode" and
-            (playback_ended or percentage_complete >= prompt_next_percentage)):
+            percentage_complete >= prompt_next_percentage):
 
-        if playback_ended and xbmc.Player().isPlaying():
-            # Something else (e.g. a Kodi playlist) already took over
-            log.debug("Playback ended but something else is playing, not playing next episode")
-
-        elif play_prompt and not playback_ended:
+        if play_prompt:
             plugin_path = settings.getAddonInfo('path')
             plugin_path_real = translate_path(os.path.join(plugin_path))
 

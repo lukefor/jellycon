@@ -1244,3 +1244,7 @@ msgstr "Quick Connect timed out. Please try again."
 msgctxt "#30683"
 msgid "TV Shows - In Progress"
 msgstr "TV Shows - In Progress"
+
+msgctxt "#30684"
+msgid "Auto play next episode when an episode finishes"
+msgstr "Auto play next episode when an episode finishes"
