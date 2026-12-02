@@ -1069,8 +1069,8 @@ def get_volume():
     return volume, muted
 
 
-def prompt_for_stop_actions(item_id, data):
-    log.debug("prompt_for_stop_actions Called : {0}".format(data))
+def prompt_for_stop_actions(item_id, data, playback_ended=False):
+    log.debug("prompt_for_stop_actions Called : ended={0} {1}".format(playback_ended, data))
 
     current_position = data.get("current_position", 0)
     duration = data.get("duration", 0)
@@ -1097,13 +1097,18 @@ def prompt_for_stop_actions(item_id, data):
     percentage_complete = int((current_position / duration) * 100)
     log.debug("Episode Percentage Complete: {0}".format(percentage_complete))
 
-    # prompt for next episode
+    # prompt for next episode, or play it straight away when the episode
+    # played through to the end
     if (next_episode is not None and
             prompt_next_percentage < 100 and
             item_type == "Episode" and
-            percentage_complete >= prompt_next_percentage):
+            (playback_ended or percentage_complete >= prompt_next_percentage)):
 
-        if play_prompt:
+        if playback_ended and xbmc.Player().isPlaying():
+            # Something else (e.g. a Kodi playlist) already took over
+            log.debug("Playback ended but something else is playing, not playing next episode")
+
+        elif play_prompt and not playback_ended:
             plugin_path = settings.getAddonInfo('path')
             plugin_path_real = translate_path(os.path.join(plugin_path))
 
@@ -1123,7 +1128,7 @@ def prompt_for_stop_actions(item_id, data):
             send_event_notification("jellycon_play_action", play_info)
 
 
-def stop_all_playback():
+def stop_all_playback(playback_ended=False):
 
     home_window = HomeWindow()
     played_information_string = home_window.get_property('played_information')
@@ -1155,7 +1160,7 @@ def stop_all_playback():
                 data["currently_playing"] = False
 
                 if data.get("play_action_type", "") == "play":
-                    prompt_for_stop_actions(jellyfin_item_id, data)
+                    prompt_for_stop_actions(jellyfin_item_id, data, playback_ended)
 
                 clear_entries.append(item)
 
@@ -1424,7 +1429,7 @@ class Service(xbmc.Player):
     def onPlayBackEnded(self):
         # Will be called when kodi stops playing a file
         log.debug("onPlayBackEnded")
-        stop_all_playback()
+        stop_all_playback(playback_ended=True)
 
     def onPlayBackStopped(self):
         # Will be called when user stops kodi playing a file

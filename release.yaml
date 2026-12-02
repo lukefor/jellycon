@@ -1,4 +1,4 @@
-version: '1.0.2.4'
+version: '1.0.2.5'
 changelog: |-
   New Features
   ------------
@@ -8,6 +8,8 @@ changelog: |-
   Bug Fixes
   ---------
   + Stop the background service when Kodi asks it to (addon update, reinstall or disable)
+  + Play the next episode automatically when an episode plays to the end
+  + Play next dialog: remember that Play was chosen
   + Accurately report playback on back-to-back plays (#447) @mcarlton00
   + intro-skipper: fix skip dialog showing after clicking (#440) @pwNBait
 dependencies:
