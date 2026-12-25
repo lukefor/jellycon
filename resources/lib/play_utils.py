@@ -516,18 +516,11 @@ def play_file(play_info):
         playlist.add(playurl, list_item)
         player.play(playlist)
     else:
-        if len(sys.argv) > 1 and int(sys.argv[1]) > 0:
-            # Play from info menu
-            xbmcplugin.setResolvedUrl(int(sys.argv[1]), True, list_item)
-        else:
-            '''
-            Play from remote control or addon menus.  Doesn't have a handle,
-            so need to call player directly
-            '''
-            playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
-            playlist.clear()
-            playlist.add(playurl, list_item)
-            player.play(playlist)
+        # Always play the URL directly. setResolvedUrl is only honoured for
+        # resolve invocations and is silently dropped for every other context
+        # (widgets, context menus, action calls), which made playback fail
+        # with no error. Direct playback works from all invocation contexts.
+        player.play(playurl, list_item)
 
     if seek_time != 0:
         player.pause()

@@ -101,8 +101,15 @@ if context_menu:
     context_monitor.start()
 
 
-info_dialog_monitor = InfoDialogMonitor()
-info_dialog_monitor.start()
+# Disabled 2026-12-25: the monitor's dialog swap (native info dialog ->
+# Dialog().info() with cast) caused a visible flicker ~1s after every info
+# dialog opened. Native dialog restored = pre-#459 behaviour
+# (jellycon issue #473). Widget play failures were a separate bug, fixed
+# in play_utils.py by always playing the resolved URL directly instead of
+# relying on setResolvedUrl, which Kodi silently drops outside resolve
+# invocations.
+# info_dialog_monitor = InfoDialogMonitor()
+# info_dialog_monitor.start()
 
 # Start the skip service monitor
 intro_skipper = IntroSkipperService(monitor)
@@ -220,7 +227,9 @@ if context_monitor:
 if intro_skipper:
     intro_skipper.stop_service()
 
-info_dialog_monitor.stop_monitor()
+# info_dialog_monitor.stop_monitor()
+# Disabled: InfoDialogMonitor instance creation is commented out (fixes flicker);
+# calling stop_monitor() here would raise NameError at shutdown.
 
 # clear user and token when logging off
 home_window.clear_property("user_name")
