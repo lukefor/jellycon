@@ -1,12 +1,14 @@
-version: '1.1.0.1'
+version: '1.1.0.2'
 changelog: |-
   Fork changes
   ------------
-  + Add "TV Shows - In Progress" widget that opens the series view (#392)
-  + "TV Shows - Latest" widget now lists shows that open the series view
-  + Play the next episode automatically when an episode plays to the end (new setting, on by default)
-  + Play next dialog: remember that Play was chosen
-  + Stop the background service when Kodi asks it to (addon update, reinstall or disable)
+  + Fix play button on the info dialog by setting the list item path (#473)
+  + Fix playback started from home screen widgets, context menus and other
+    non-library paths: play the resolved stream URL directly, because Kodi
+    silently ignores setResolvedUrl for plugin calls that are not resolve
+    invocations
+  + Disable the info dialog monitor: restores the native info dialog and
+    fixes the loading/cast flicker (#473)
 
   Upstream 1.1.0: new features and improvements
   ---------------------------------------------
